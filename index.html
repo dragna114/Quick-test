@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тестирование</title>
+<meta name="description" content="Небольшое тестирование из 10 вопросов">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📝</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --water: #cdeef2;
+    --water-deep: #8fd3de;
+    --ink: #0b3c54;
+    --coral: #ff6b57;
+    --coral-dark: #e64f3b;
+    --sand: #fff7e8;
+    --lane-a: #ff6b57;
+    --lane-b: #ffffff;
+    --font-head: "Unbounded", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font-body);
+    font-size: 18px;
+    color: var(--ink);
+    background:
+      radial-gradient(60% 40% at 20% 15%, rgba(255,255,255,.55), transparent 70%),
+      radial-gradient(50% 35% at 85% 80%, rgba(255,255,255,.45), transparent 70%),
+      linear-gradient(180deg, var(--water) 0%, var(--water-deep) 100%);
+    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    overflow-x: hidden;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  }
+
+  /* Поплавки дорожки: верх и низ страницы */
+  .rope {
+    height: 14px;
+    flex: none;
+    background: repeating-linear-gradient(90deg,
+      var(--lane-a) 0 28px, var(--lane-b) 28px 56px);
+    border-radius: 7px;
+    margin: 10px 0;
+    box-shadow: 0 3px 0 rgba(11, 60, 84, .18);
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--sand);
+    border-radius: 28px;
+    padding: 28px 24px 30px;
+    box-shadow: 0 18px 40px rgba(11, 60, 84, .22);
+    position: relative;
+  }
+
+  /* Дорожка с пловцом = прогресс */
+  .lane {
+    position: relative;
+    height: 34px;
+    margin-bottom: 26px;
+  }
+  .lane::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 28px; top: 50%;
+    height: 4px;
+    transform: translateY(-50%);
+    background: repeating-linear-gradient(90deg, var(--ink) 0 10px, transparent 10px 20px);
+    opacity: .35;
+    border-radius: 2px;
+  }
+  .swimmer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 28px;
+    line-height: 34px;
+    transition: left .6s cubic-bezier(.3, .8, .3, 1);
+    transform: scaleX(-1);
+  }
+  .flag {
+    position: absolute;
+    right: 0; top: 0;
+    font-size: 24px;
+    line-height: 34px;
+  }
+
+  .counter {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    opacity: .65;
+  }
+  h1, h2 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .question {
+    font-size: clamp(22px, 6vw, 30px);
+    min-height: 3.8em;
+    margin-bottom: 26px;
+    animation: swap .35s ease;
+  }
+  @keyframes swap {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .answers {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 120px;
+    position: relative;
+  }
+  button {
+    font: inherit;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 15px 26px;
+    touch-action: manipulation;
+  }
+  button:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .yes {
+    background: var(--coral);
+    color: #fff;
+    font-size: 20px;
+    flex: 1;
+    box-shadow: 0 5px 0 var(--coral-dark);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .yes:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--coral-dark); }
+  .no {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid rgba(11, 60, 84, .25);
+    transition: transform .25s cubic-bezier(.3, 1.4, .5, 1);
+  }
+  .yes.runaway { transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+  .answers.flip .yes {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid rgba(11, 60, 84, .25);
+    box-shadow: none;
+    font-size: inherit;
+    flex: none;
+  }
+  .answers.flip .no {
+    background: var(--coral);
+    color: #fff;
+    border: 0;
+    font-size: 20px;
+    flex: 1;
+    box-shadow: 0 5px 0 var(--coral-dark);
+  }
+  .answers.flip .no:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--coral-dark); }
+  .hint {
+    min-height: 1.5em;
+    margin: 12px 0 0;
+    font-size: 15px;
+    text-align: center;
+    opacity: .75;
+  }
+
+  /* Финал */
+  .final[hidden], .quiz[hidden], .start[hidden] { display: none; }
+  .start { text-align: center; animation: swap .5s ease; padding: 6px 0 4px; }
+  .start .badge { font-size: 54px; line-height: 1; margin-bottom: 14px; }
+  .start h1 { font-size: clamp(26px, 8vw, 38px); margin-bottom: 12px; }
+  .start p { margin: 0 0 26px; font-size: 19px; }
+  .start .yes { width: 100%; flex: none; }
+  .final { animation: swap .5s ease; text-align: center; }
+  .final h2 { font-size: clamp(24px, 7vw, 34px); margin-bottom: 8px; }
+  .final .lead { margin: 0 0 22px; font-size: 19px; }
+  .ticket {
+    text-align: left;
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px 22px;
+    border: 2px dashed rgba(11, 60, 84, .3);
+    margin-bottom: 8px;
+  }
+  .ticket dl { margin: 0; }
+  .ticket dt {
+    font-size: 14px;
+    font-weight: 700;
+    opacity: .6;
+    margin-top: 14px;
+  }
+  .ticket dt:first-child { margin-top: 0; }
+  .ticket dd {
+    margin: 2px 0 0;
+    font-family: var(--font-head);
+    font-weight: 500;
+    font-size: 19px;
+    line-height: 1.35;
+  }
+  .sign { margin-top: 20px; font-weight: 700; }
+
+  .confetti {
+    position: fixed;
+    top: -40px;
+    pointer-events: none;
+    z-index: 5;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: .9; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .confetti { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="rope" aria-hidden="true"></div>
+
+<main>
+  <div class="card">
+    <div class="lane" aria-hidden="true">
+      <span class="swimmer" id="swimmer">🏊</span>
+      <span class="flag">🏁</span>
+    </div>
+
+    <section class="start" id="start">
+      <div class="badge" aria-hidden="true">📝</div>
+      <h1>Пройди тестирование</h1>
+      <p>Несколько коротких вопросов. Это займёт меньше минуты.</p>
+      <button class="yes" id="begin" type="button">Начать</button>
+    </section>
+
+    <section class="quiz" id="quiz" hidden>
+      <p class="counter" id="counter"></p>
+      <h1 class="question" id="question"></h1>
+      <div class="answers" id="answers">
+        <button class="yes" id="yes" type="button">Да</button>
+        <button class="no" id="no" type="button">Нет</button>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="final" id="final" hidden>
+      <h2>Отлично! Тогда жду тебя 💙</h2>
+      <p class="lead">Ты ответила «да» на все вопросы. Значит, ты согласна на свидание.</p>
+      <div class="ticket">
+        <dl>
+          <dt>Когда</dt>
+          <dd>17 числа, после 17:00</dd>
+          <dt>Что взять с собой</dt>
+          <dd>Свою красоту, доброту, плавательные принадлежности и детективные игры 🏊‍♀️🕵️</dd>
+        </dl>
+      </div>
+      <p class="sign">Твой Дима ❤️</p>
+    </section>
+  </div>
+</main>
+
+<div class="rope" aria-hidden="true"></div>
+
+<script>
+  // answer: "yes" (по умолчанию) или "no" — на «обратных» вопросах убегает кнопка «Да»
+  const questions = [
+    { text: "Любишь ли ты Диму?" },
+    { text: "Нравится ли тебе жить с Димой?" },
+    { text: "Чувствуешь ли ты себя счастливой рядом с Димой?" },
+    { text: "Согласна ли ты, что Дима самый обаятельный мужчина в вашем доме?" },
+    { text: "Признаёшь ли ты, что Дима почти всегда прав?" },
+    { text: "Правда ли, что у Димы самые тёплые обнимашки?" },
+    { text: "Считаешь ли ты, что Дима любит тебя всю свою жизнь?" },
+    { text: "Готова ли ты простить Диме всё, даже если он снова не найдёт свои ключи?" },
+    { text: "Хочешь ли ты, чтобы Дима звал тебя на свидания ещё чаще?" },
+    { text: "Любишь ли ты приключения, если рядом Дима?" },
+    { text: "Согласна ли ты на свидание с Димой?" }
+  ];
+
+  // Что шепчет убегающая кнопка
+  const hintsNo = [
+    "Эта кнопка сегодня не работает 🙈",
+    "Ты точно хотела нажать сюда?",
+    "Она убежала. Попробуй «Да» 😉",
+    "Кнопка «Нет» в отпуске 🏖️",
+    "Упорство — это красиво, но ответ всё равно «да» 😄"
+  ];
+  const hintsYes = [
+    "Тут «да» не подходит 😏",
+    "Подумай ещё разок 🤔",
+    "Кнопка «Да» сама удивлена и убежала",
+    "Хитро, но здесь правильный ответ другой 😄",
+    "Ну давай, найди «Нет» 😉"
+  ];
+
+  const $ = id => document.getElementById(id);
+  const quiz = $("quiz"), final = $("final"), start = $("start");
+  const qEl = $("question"), counter = $("counter"), hint = $("hint");
+  const yes = $("yes"), no = $("no"), swimmer = $("swimmer");
+  const answersEl = $("answers");
+  const lane = document.querySelector(".lane");
+
+  let i = 0;
+  let dodges = 0;
+
+  function resetBtn(btn) {
+    btn.style.transform = "";
+    btn.dataset.x = 0;
+    btn.dataset.y = 0;
+    btn.classList.remove("runaway");
+  }
+
+  // Какая кнопка сейчас «неправильная» и убегает
+  function wrongBtn() {
+    return questions[i].answer === "no" ? yes : no;
+  }
+
+  function show() {
+    counter.textContent = "Вопрос " + (i + 1) + " из " + questions.length;
+    qEl.style.animation = "none";
+    void qEl.offsetWidth;            // перезапуск анимации
+    qEl.style.animation = "";
+    qEl.textContent = questions[i].text;
+    hint.textContent = "";
+    dodges = 0;
+    resetBtn(yes);
+    resetBtn(no);
+    answersEl.classList.toggle("flip", questions[i].answer === "no");
+    moveSwimmer(i);
+  }
+
+  function moveSwimmer(step) {
+    const max = lane.clientWidth - 28 - 34;
+    swimmer.style.left = (max * step / questions.length) + "px";
+  }
+
+  function dodge(btn, e) {
+    if (e) e.preventDefault();
+    dodges++;
+    btn.classList.add("runaway");
+    const area = answersEl.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    // случайный сдвиг в пределах блока ответов, чтобы кнопка оставалась на экране
+    const maxX = Math.max(0, area.width - b.width);
+    const maxY = Math.max(0, area.height - b.height);
+    const baseLeft = b.left - area.left - (parseFloat(btn.dataset.x) || 0);
+    const baseTop  = b.top  - area.top  - (parseFloat(btn.dataset.y) || 0);
+    const x = Math.random() * maxX - baseLeft;
+    const y = Math.random() * maxY - baseTop;
+    btn.dataset.x = x; btn.dataset.y = y;
+    btn.style.transform = "translate(" + x + "px," + y + "px)";
+    const list = btn === no ? hintsNo : hintsYes;
+    hint.textContent = list[Math.min(dodges - 1, list.length - 1)];
+  }
+
+  function next() {
+    i++;
+    if (i < questions.length) show();
+    else finish();
+  }
+
+  [yes, no].forEach(btn => {
+    ["pointerenter", "pointerdown", "focus"].forEach(ev =>
+      btn.addEventListener(ev, e => { if (btn === wrongBtn()) dodge(btn, e); })
+    );
+    btn.addEventListener("click", e => {
+      if (btn === wrongBtn()) dodge(btn, e);
+      else next();
+    });
+  });
+
+  function finish() {
+    moveSwimmer(questions.length);
+    quiz.hidden = true;
+    final.hidden = false;
+    celebrate();
+  }
+
+  function celebrate() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const icons = ["💙", "❤️", "🏊‍♀️", "🫧", "✨", "🌊"];
+    for (let n = 0; n < 40; n++) {
+      const s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = icons[Math.floor(Math.random() * icons.length)];
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.fontSize = 18 + Math.random() * 22 + "px";
+      s.style.animationDuration = 3 + Math.random() * 3 + "s";
+      s.style.animationDelay = Math.random() * 1.5 + "s";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 8000);
+    }
+  }
+
+  $("begin").addEventListener("click", () => {
+    start.hidden = true;
+    quiz.hidden = false;
+    show();
+  });
+
+  window.addEventListener("resize", () => moveSwimmer(Math.min(i, questions.length)));
+  moveSwimmer(0);
+</script>
+</body>
+</html>
